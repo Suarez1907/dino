@@ -1,0 +1,157 @@
+{
+  "animals": [
+    {
+      "id": "lion",
+      "name": "Aslan",
+      "model": "lion.glb"
+    },
+    {
+      "id": "elephant",
+      "name": "Fil",
+      "model": "elephant.glb"
+    },
+    {
+      "id": "giraffe",
+      "name": "Zürafa",
+      "model": "giraffe.glb"
+    },
+    {
+      "id": "zebra",
+      "name": "Zebra",
+      "model": "zebra.glb"
+    },
+    {
+      "id": "rhino",
+      "name": "Gergedan",
+      "model": "rhino.glb"
+    },
+    {
+      "id": "tiger",
+      "name": "Kaplan",
+      "model": "tiger.glb"
+    },
+    {
+      "id": "monkey",
+      "name": "Maymun",
+      "model": "monkey.glb"
+    },
+    {
+      "id": "panda",
+      "name": "Panda",
+      "model": "panda.glb"
+    },
+    {
+      "id": "gorilla",
+      "name": "Goril",
+      "model": "gorilla.glb"
+    },
+    {
+      "id": "parrot",
+      "name": "Papağan",
+      "model": "parrot.glb"
+    },
+    {
+      "id": "polar_bear",
+      "name": "Kutup Ayısı",
+      "model": "polar_bear.glb"
+    },
+    {
+      "id": "penguin",
+      "name": "Penguen",
+      "model": "penguin.glb"
+    },
+    {
+      "id": "arctic_fox",
+      "name": "Kutup Tilkisi",
+      "model": "arctic_fox.glb"
+    },
+    {
+      "id": "seal",
+      "name": "Fok",
+      "model": "seal.glb"
+    },
+    {
+      "id": "reindeer",
+      "name": "Ren Geyiği",
+      "model": "reindeer.glb"
+    },
+    {
+      "id": "hippo",
+      "name": "Su Aygırı",
+      "model": "hippo.glb"
+    },
+    {
+      "id": "crocodile",
+      "name": "Timsah",
+      "model": "crocodile.glb"
+    },
+    {
+      "id": "flamingo",
+      "name": "Flamingo",
+      "model": "flamingo.glb"
+    },
+    {
+      "id": "otter",
+      "name": "Su Samuru",
+      "model": "otter.glb"
+    },
+    {
+      "id": "turtle",
+      "name": "Kaplumbağa",
+      "model": "turtle.glb"
+    },
+    {
+      "id": "wolf",
+      "name": "Kurt",
+      "model": "wolf.glb"
+    },
+    {
+      "id": "deer",
+      "name": "Geyik",
+      "model": "deer.glb"
+    },
+    {
+      "id": "fox",
+      "name": "Kızıl Tilki",
+      "model": "fox.glb"
+    },
+    {
+      "id": "brown_bear",
+      "name": "Boz Ayı",
+      "model": "brown_bear.glb"
+    },
+    {
+      "id": "owl",
+      "name": "Baykuş",
+      "model": "owl.glb"
+    },
+    {
+      "id": "horse",
+      "name": "At",
+      "model": "horse.glb"
+    },
+    {
+      "id": "cow",
+      "name": "İnek",
+      "model": "cow.glb"
+    },
+    {
+      "id": "sheep",
+      "name": "Koyun",
+      "model": "sheep.glb"
+    },
+    {
+      "id": "goat",
+      "name": "Keçi",
+      "model": "goat.glb"
+    },
+    {
+      "id": "rabbit",
+      "name": "Tavşan",
+      "model": "rabbit.glb"
+    }
+  ],
+  "character": "child.glb",
+  "count": 30,
+  "style": "stylized low-poly toy models made procedurally in Blender"
+}
