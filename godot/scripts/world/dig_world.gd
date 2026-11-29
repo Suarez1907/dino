@@ -9,6 +9,7 @@ const JoyScript := preload("res://scripts/ui/joystick.gd")
 const Ui := preload("res://scripts/ui/ui_kit.gd")
 const Badge := preload("res://scripts/ui/icon_badge.gd")
 const DinoBuilder := preload("res://scripts/dino/dino_builder.gd")
+const OpenWorld := preload("res://scripts/world/open_world.gd")
 
 var site_id := ""
 var spectator := false
@@ -44,11 +45,13 @@ var _museum_banner: Button
 var _arrow: MeshInstance3D
 var _pati: Node3D
 var _holding_wrong := false
+var open_world: Node3D
 
 func _ready() -> void:
 	add_to_group("locale_refresh")
 	_build_environment()
 	_build_ground()
+	_build_open_world()
 	_build_props()
 	_build_spots()
 	if not spectator:
@@ -417,6 +420,13 @@ func _build_ground() -> void:
 	add_child(terrain)
 	terrain.setup(str(site().get("biome", "desert")), site_id)
 	_terrain = terrain
+
+func _build_open_world() -> void:
+	open_world = Node3D.new()
+	open_world.name = "OpenWorld"
+	open_world.set_script(OpenWorld)
+	add_child(open_world)
+	open_world.setup(env, sun, fill, _terrain)
 
 func _on_ground(point: Vector3) -> Vector3:
 	if _terrain and _terrain.has_method("sample"):
