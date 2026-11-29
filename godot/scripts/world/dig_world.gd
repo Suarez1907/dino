@@ -28,6 +28,8 @@ var _toast := ""
 var _toast_time := 0.0
 var _near_museum := false
 var env: Environment
+var sun: DirectionalLight3D
+var fill: DirectionalLight3D
 var _terrain: MeshInstance3D
 
 var _site_label: Label
@@ -386,7 +388,7 @@ func _build_environment() -> void:
 		sky.sky_material = pano
 	world_env.environment = env
 	add_child(world_env)
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, 35, 0)
 	sun.light_color = Color(1.0, 0.95, 0.86)
 	sun.light_energy = 1.35
@@ -396,7 +398,7 @@ func _build_environment() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 140.0
 	add_child(sun)
-	var fill := DirectionalLight3D.new()
+	fill = DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, -140, 0)
 	fill.light_color = Color(0.7, 0.82, 1.0)
 	fill.light_energy = 0.28
@@ -428,8 +430,9 @@ func _build_open_world() -> void:
 	open_world = Node3D.new()
 	open_world.name = "OpenWorld"
 	open_world.set_script(OpenWorld)
-	add_child(open_world)
+	# setup() _ready'den önce çağrılmalı: sürüler arazi örneğiyle doğar.
 	open_world.setup(env, sun, fill, _terrain)
+	add_child(open_world)
 
 func _on_ground(point: Vector3) -> Vector3:
 	if _terrain and _terrain.has_method("sample"):
