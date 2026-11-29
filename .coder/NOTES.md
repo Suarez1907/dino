@@ -13,6 +13,11 @@
 - Web: `cd web && npm ci && npm test && npm run build` (BASE_PATH=/dino/).
 - Veri doğrulama: `python tools/validate_data.py`.
 
+## Açık dünya (feat/open-world-realism)
+- `godot/scripts/world/open_world.gd`: gündüz/gece (600 s), hava durumu, sürü yaban hayatı; `DigWorld._build_open_world()` kurar (setup önce, add_child sonra).
+- Arazi 320 m (`terrain.gd` size), kamera far 320, gölge 4-split/140 m, zemin çarpışma kutusu 320.
+- CI'da "Projeyi başsız aç" parse kapısı var: `--check-only` autoload'lar olmadan yanlış pozitif verir, kullanma.
+
 ## Tuzaklar
 - Godot sürümü 4.7.2'ye sabit (`barichello/godot-ci:4.7.2`); `config/features` "4.8" der, karıştırma.
 - GitHub Pages API ile `build_type=workflow` olarak AÇIK olmalı; kapalıysa pages.yml "Deploy to GitHub Pages" 404/"Not Found" verir.
