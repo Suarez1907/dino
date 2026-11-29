@@ -20,7 +20,8 @@ func setup(next_biome: String, next_site: String) -> void:
 	elif grade == "high":
 		n = 84
 	_segments = n
-	var size := 72.0
+	# Açık dünya: 72 m'lik ada yerine 320 m'lik sürekli arazi.
+	var size := 320.0
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_base = PackedFloat32Array()
@@ -32,6 +33,9 @@ func setup(next_biome: String, next_site: String) -> void:
 			var wx := lerpf(-size * 0.5, size * 0.5, float(x) / float(n))
 			var wz := lerpf(-size * 0.5, size * 0.5, float(z) / float(n))
 			var h := sample(wx, wz)
+			# Uzak mesafe yükseklik detayı (gerçekçilik): çok frekanslı gürültü.
+			h += sin(wx * 0.031) * cos(wz * 0.027) * 1.8
+			h += sin(wx * 0.0071 + 1.7) * 4.2
 			_xs.append(wx)
 			_zs.append(wz)
 			_base.append(h)
