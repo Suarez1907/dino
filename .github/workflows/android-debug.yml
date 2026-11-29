@@ -88,6 +88,18 @@ jobs:
         working-directory: godot
         run: godot --headless --import
 
+      - name: GDScript söz dizimi denetimi
+        working-directory: godot
+        run: |
+          set -eu
+          fail=0
+          for f in $(find scripts -name '*.gd'); do
+            if ! godot --headless --check-only --script "res://$f" 2>&1 | tee -a /tmp/gdcheck.log | grep -qi "error"; then
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then echo "GDScript hatası var" >&2; exit 1; fi
+
       - name: Export debug APK
         working-directory: godot
         env:
