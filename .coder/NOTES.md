@@ -18,3 +18,7 @@
 - GitHub Pages API ile `build_type=workflow` olarak AÇIK olmalı; kapalıysa pages.yml "Deploy to GitHub Pages" 404/"Not Found" verir.
 - Release imzalama: repo secret'larında gerçek keystore yok; workflow debug-key fallback kullanır.
 - `shared/data/*.json` ile `godot/data/*.json` senkron kalmalı (tools/sync_data.py çalıştır).
+
+<!-- coder-scoped-rules -->
+## Proje kuralları
+<!-- /coder-scoped-rules -->
