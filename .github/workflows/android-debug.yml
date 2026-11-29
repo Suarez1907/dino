@@ -92,13 +92,15 @@ jobs:
         working-directory: godot
         run: |
           set -eu
-          fail=0
+          : > /tmp/gdcheck.log
           for f in $(find scripts -name '*.gd'); do
-            if ! godot --headless --check-only --script "res://$f" 2>&1 | tee -a /tmp/gdcheck.log | grep -qi "error"; then
-              fail=1
+            # Yalnızca Godot'un çıkış kodu belirleyici: platform uyarıları (fontconfig) hata sayılmaz.
+            if ! godot --headless --check-only --script "res://$f" >> /tmp/gdcheck.log 2>&1; then
+              echo "GDScript hatası: $f" >&2
+              tail -30 /tmp/gdcheck.log >&2
+              exit 1
             fi
           done
-          if [ "$fail" -ne 0 ]; then echo "GDScript hatası var" >&2; exit 1; fi
 
       - name: Export debug APK
         working-directory: godot
