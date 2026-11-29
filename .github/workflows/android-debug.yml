@@ -88,19 +88,17 @@ jobs:
         working-directory: godot
         run: godot --headless --import
 
-      - name: GDScript söz dizimi denetimi
+      - name: Projeyi başsız aç (parse/autoload kapısı)
+        # --check-only tek betiği autoload'lar olmadan yükler ve yanlış pozitif verir;
+        # projeyi gerçekten açmak tüm betikleri autoload'larla birlikte derler.
         working-directory: godot
         run: |
-          set -eu
-          : > /tmp/gdcheck.log
-          for f in $(find scripts -name '*.gd'); do
-            # Yalnızca Godot'un çıkış kodu belirleyici: platform uyarıları (fontconfig) hata sayılmaz.
-            if ! godot --headless --check-only --script "res://$f" >> /tmp/gdcheck.log 2>&1; then
-              echo "GDScript hatası: $f" >&2
-              tail -30 /tmp/gdcheck.log >&2
-              exit 1
-            fi
-          done
+          set -o pipefail
+          godot --headless --quit-after 120 2>&1 | tee /tmp/boot.log
+          if grep -q "SCRIPT ERROR" /tmp/boot.log; then
+            echo "GDScript derleme hatası var" >&2
+            exit 1
+          fi
 
       - name: Export debug APK
         working-directory: godot
