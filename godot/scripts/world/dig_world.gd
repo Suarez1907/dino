@@ -393,8 +393,8 @@ func _build_environment() -> void:
 	sun.shadow_enabled = grade != "low"
 	sun.shadow_blur = 2.2 if grade == "high" else 1.2
 	sun.light_volumetric_fog_energy = 1.6 if grade == "high" else 0.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 42.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 140.0
 	add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, -140, 0)
@@ -404,13 +404,16 @@ func _build_environment() -> void:
 	add_child(fill)
 	cam = Camera3D.new()
 	cam.fov = 52
+	# Açık dünya görünürlüğü: uzak arazi ve yaban hayatı sis içinde kaybolur.
+	cam.far = 320.0
+	cam.near = 0.05
 	add_child(cam)
 
 func _build_ground() -> void:
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(80, 2, 80)
+	box.size = Vector3(320, 2, 320)
 	shape.shape = box
 	shape.position = Vector3(0, -12, 0)
 	body.add_child(shape)
