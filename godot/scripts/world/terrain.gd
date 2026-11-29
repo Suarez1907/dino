@@ -33,9 +33,6 @@ func setup(next_biome: String, next_site: String) -> void:
 			var wx := lerpf(-size * 0.5, size * 0.5, float(x) / float(n))
 			var wz := lerpf(-size * 0.5, size * 0.5, float(z) / float(n))
 			var h := sample(wx, wz)
-			# Uzak mesafe yükseklik detayı (gerçekçilik): çok frekanslı gürültü.
-			h += sin(wx * 0.031) * cos(wz * 0.027) * 1.8
-			h += sin(wx * 0.0071 + 1.7) * 4.2
 			_xs.append(wx)
 			_zs.append(wz)
 			_base.append(h)
@@ -83,6 +80,9 @@ func sample(x: float, z: float) -> float:
 		h += sin(x * 0.52) * cos(z * 0.46) * 0.1
 		if canyon:
 			h += absf(sin(x * 0.33)) * 0.48
+	# Açık dünya ölçeğinde büyük formlar (tepeler/vadiler).
+	h += sin(x * 0.0071 + 1.7) * 4.2
+	h += sin(x * 0.031) * cos(z * 0.027) * 1.8
 	var rock := sin(x * 1.7 + z * 2.05) * cos(z * 1.25 - x * 0.8)
 	if rock > 0.78:
 		h += (rock - 0.78) * 1.6
