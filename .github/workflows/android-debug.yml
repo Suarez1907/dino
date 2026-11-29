@@ -92,6 +92,7 @@ jobs:
         # --check-only tek betiği autoload'lar olmadan yükler ve yanlış pozitif verir;
         # projeyi gerçekten açmak tüm betikleri autoload'larla birlikte derler.
         working-directory: godot
+        shell: bash
         run: |
           set -o pipefail
           godot --headless --quit-after 120 2>&1 | tee /tmp/boot.log
