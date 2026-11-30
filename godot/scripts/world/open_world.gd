@@ -4,6 +4,10 @@ extends Node3D
 ## uzak mesafe LOD yönetimi. DigWorld tarafından kurulur, kendi sürecini sürer.
 
 const DAY_LENGTH := 600.0  ## saniyede tam bir gün (gerçekçi tempo)
+const TERRAIN_SIZE := 320.0
+const CLEAR_RADIUS := 18.0
+const NATURE_SEED := 20260517
+const NATURE_DIR := "res://assets/models/nature/"
 
 var env: Environment
 var sun: DirectionalLight3D
@@ -15,6 +19,7 @@ var wildlife: Array = []
 var _wild_root: Node3D
 var _rng := RandomNumberGenerator.new()
 var _terrain: Node = null
+var _nature_root: Node3D
 
 func setup(environment: Environment, sun_light: DirectionalLight3D, fill_light: DirectionalLight3D, terrain: Node) -> void:
 	env = environment
@@ -28,6 +33,7 @@ func _ready() -> void:
 	_wild_root.name = "Wildlife"
 	add_child(_wild_root)
 	_spawn_herds()
+	_scatter_nature()
 	_apply_time_of_day()
 
 func _process(delta: float) -> void:
@@ -130,6 +136,132 @@ func _tick_wildlife(delta: float) -> void:
 				node.rotation.y = lerp_angle(node.rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-4.0 * delta))
 			if _terrain and _terrain.has_method("sample"):
 				node.global_position.y = float(_terrain.sample(node.global_position.x, node.global_position.z))
+
+func _scatter_nature() -> void:
+	if _nature_root != null:
+		return
+	_nature_root = Node3D.new()
+	_nature_root.name = "Nature"
+	add_child(_nature_root)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = NATURE_SEED
+	var layers: Array[Dictionary] = [
+		{"file": "tree_pine.glb", "count": 42, "kind": "tree", "radius": 0.36, "height": 4.6, "embed": 0.12, "shadow": true},
+		{"file": "tree_acacia.glb", "count": 42, "kind": "tree", "radius": 0.34, "height": 4.0, "embed": 0.12, "shadow": true},
+		{"file": "rock_boulder.glb", "count": 30, "kind": "rock", "size": Vector3(1.8, 1.4, 1.7), "embed": 0.10, "shadow": true},
+		{"file": "rock_cliff.glb", "count": 30, "kind": "rock", "size": Vector3(3.2, 4.2, 2.8), "embed": 0.18, "shadow": true},
+		{"file": "bush_fern.glb", "count": 130, "kind": "plant", "embed": 0.06, "shadow": false},
+		{"file": "grass_tuft.glb", "count": 120, "kind": "plant", "embed": 0.04, "shadow": false},
+	]
+	for layer in layers:
+		_scatter_layer(layer, rng)
+
+func _scatter_layer(layer: Dictionary, rng: RandomNumberGenerator) -> void:
+	var file_name := str(layer.get("file", ""))
+	var asset := _load_nature_asset(file_name)
+	if asset.is_empty():
+		return
+	var mesh := asset.get("mesh") as Mesh
+	if mesh == null:
+		return
+	var count := int(layer.get("count", 0))
+	if count <= 0:
+		return
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = count
+	multimesh.visible_instance_count = count
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Nature_" + file_name.get_basename()
+	mmi.multimesh = multimesh
+	var mat := asset.get("material") as Material
+	if mat != null:
+		mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(layer.get("shadow", true)) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nature_root.add_child(mmi)
+	var kind := str(layer.get("kind", ""))
+	var embed := float(layer.get("embed", 0.1))
+	for i in count:
+		var pos := _random_nature_position(rng)
+		pos.y = _terrain_height(pos.x, pos.z) - embed
+		var s := rng.randf_range(0.75, 1.35)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(s, s, s))
+		var xform := Transform3D(basis, pos)
+		multimesh.set_instance_transform(i, xform)
+		if kind == "tree" or kind == "rock":
+			_add_nature_collision(kind, xform, layer)
+
+func _random_nature_position(rng: RandomNumberGenerator) -> Vector3:
+	var half := TERRAIN_SIZE * 0.5 - 6.0
+	var x := 0.0
+	var z := 0.0
+	while true:
+		x = rng.randf_range(-half, half)
+		z = rng.randf_range(-half, half)
+		if Vector2(x, z).length() >= CLEAR_RADIUS:
+			break
+	return Vector3(x, 0.0, z)
+
+func _terrain_height(x: float, z: float) -> float:
+	if _terrain and _terrain.has_method("sample"):
+		return float(_terrain.sample(x, z))
+	return 0.0
+
+func _add_nature_collision(kind: String, xform: Transform3D, layer: Dictionary) -> void:
+	var body := StaticBody3D.new()
+	var shape_node := CollisionShape3D.new()
+	var s := xform.basis.get_scale().x
+	if kind == "tree":
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = maxf(float(layer.get("radius", 0.4)) * s, 0.08)
+		capsule.height = maxf(float(layer.get("height", 4.0)) * s, capsule.radius * 2.0)
+		shape_node.shape = capsule
+		body.position = xform.origin + Vector3(0.0, capsule.height * 0.5, 0.0)
+	else:
+		var box := BoxShape3D.new()
+		var base_size: Vector3 = layer.get("size", Vector3(1.6, 1.2, 1.6))
+		var box_size := Vector3(base_size.x * s, base_size.y * s, base_size.z * s)
+		box.size = box_size
+		shape_node.shape = box
+		body.position = xform.origin + Vector3(0.0, box_size.y * 0.5, 0.0)
+		body.rotation.y = xform.basis.get_euler().y
+	body.add_child(shape_node)
+	_nature_root.add_child(body)
+
+func _load_nature_asset(file_name: String) -> Dictionary:
+	if file_name.is_empty():
+		return {}
+	var path := NATURE_DIR + file_name
+	if not ResourceLoader.exists(path):
+		return {}
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return {}
+	var root := packed.instantiate()
+	if root == null:
+		return {}
+	var result := {}
+	var mi := _find_mesh_instance(root)
+	if mi != null and mi.mesh != null:
+		result["mesh"] = mi.mesh
+		var mat: Material = mi.material_override
+		if mat == null and mi.mesh.get_surface_count() > 0:
+			mat = mi.mesh.surface_get_material(0)
+		if mat != null:
+			result["material"] = mat
+	root.free()
+	return result
+
+func _find_mesh_instance(node: Node) -> MeshInstance3D:
+	var mi := node as MeshInstance3D
+	if mi != null:
+		return mi
+	for child in node.get_children():
+		var found := _find_mesh_instance(child)
+		if found != null:
+			return found
+	return null
 
 func is_night() -> bool:
 	return time_of_day < 6.0 or time_of_day > 19.5

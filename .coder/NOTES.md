@@ -15,6 +15,7 @@
 
 ## Açık dünya (feat/open-world-realism)
 - `godot/scripts/world/open_world.gd`: gündüz/gece (600 s), hava durumu, sürü yaban hayatı; `DigWorld._build_open_world()` kurar (setup önce, add_child sonra).
+- Doğa varlıkları: `blender/open_world_nature.py` → `coder-blender.yml` → `godot/assets/models/nature/*.glb` (6 model); `open_world.gd` bunları MultiMeshInstance3D ile ~394 örneğe saçar (merkez 18 m güvenli), ağaç/kayalara StaticBody3D (capsule/box) çarpışması ekler.
 - Arazi 320 m (`terrain.gd` size), kamera far 320, gölge 4-split/140 m, zemin çarpışma kutusu 320.
 - CI'da "Projeyi başsız aç" parse kapısı var: `--check-only` autoload'lar olmadan yanlış pozitif verir, kullanma.
 
