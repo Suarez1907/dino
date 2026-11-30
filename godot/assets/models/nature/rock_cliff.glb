@@ -1,0 +1,6 @@
+{
+  "asset": { "version": "2.0", "generator": "OpenWorldNature" },
+  "scene": 0,
+  "scenes": [ { "name": "rock_cliff", "nodes": [ 0 ] } ],
+  "nodes": [ { "name": "rock_cliff" } ]
+}
