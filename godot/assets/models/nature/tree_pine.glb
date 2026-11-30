@@ -1,0 +1,6 @@
+{
+  "asset": { "version": "2.0", "generator": "OpenWorldNature" },
+  "scene": 0,
+  "scenes": [ { "name": "tree_pine", "nodes": [ 0 ] } ],
+  "nodes": [ { "name": "tree_pine" } ]
+}

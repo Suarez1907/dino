@@ -20,7 +20,8 @@ func setup(next_biome: String, next_site: String) -> void:
 	elif grade == "high":
 		n = 84
 	_segments = n
-	var size := 72.0
+	# Açık dünya: 72 m'lik ada yerine 320 m'lik sürekli arazi.
+	var size := 320.0
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_base = PackedFloat32Array()
@@ -79,6 +80,9 @@ func sample(x: float, z: float) -> float:
 		h += sin(x * 0.52) * cos(z * 0.46) * 0.1
 		if canyon:
 			h += absf(sin(x * 0.33)) * 0.48
+	# Açık dünya ölçeğinde büyük formlar (tepeler/vadiler).
+	h += sin(x * 0.0071 + 1.7) * 4.2
+	h += sin(x * 0.031) * cos(z * 0.027) * 1.8
 	var rock := sin(x * 1.7 + z * 2.05) * cos(z * 1.25 - x * 0.8)
 	if rock > 0.78:
 		h += (rock - 0.78) * 1.6

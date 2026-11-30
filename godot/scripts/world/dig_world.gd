@@ -9,6 +9,7 @@ const JoyScript := preload("res://scripts/ui/joystick.gd")
 const Ui := preload("res://scripts/ui/ui_kit.gd")
 const Badge := preload("res://scripts/ui/icon_badge.gd")
 const DinoBuilder := preload("res://scripts/dino/dino_builder.gd")
+const OpenWorld := preload("res://scripts/world/open_world.gd")
 
 var site_id := ""
 var spectator := false
@@ -27,6 +28,8 @@ var _toast := ""
 var _toast_time := 0.0
 var _near_museum := false
 var env: Environment
+var sun: DirectionalLight3D
+var fill: DirectionalLight3D
 var _terrain: MeshInstance3D
 
 var _site_label: Label
@@ -44,11 +47,13 @@ var _museum_banner: Button
 var _arrow: MeshInstance3D
 var _pati: Node3D
 var _holding_wrong := false
+var open_world: Node3D
 
 func _ready() -> void:
 	add_to_group("locale_refresh")
 	_build_environment()
 	_build_ground()
+	_build_open_world()
 	_build_props()
 	_build_spots()
 	if not spectator:
@@ -383,17 +388,17 @@ func _build_environment() -> void:
 		sky.sky_material = pano
 	world_env.environment = env
 	add_child(world_env)
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, 35, 0)
 	sun.light_color = Color(1.0, 0.95, 0.86)
 	sun.light_energy = 1.35
 	sun.shadow_enabled = grade != "low"
 	sun.shadow_blur = 2.2 if grade == "high" else 1.2
 	sun.light_volumetric_fog_energy = 1.6 if grade == "high" else 0.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 42.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 140.0
 	add_child(sun)
-	var fill := DirectionalLight3D.new()
+	fill = DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, -140, 0)
 	fill.light_color = Color(0.7, 0.82, 1.0)
 	fill.light_energy = 0.28
@@ -401,13 +406,16 @@ func _build_environment() -> void:
 	add_child(fill)
 	cam = Camera3D.new()
 	cam.fov = 52
+	# Açık dünya görünürlüğü: uzak arazi ve yaban hayatı sis içinde kaybolur.
+	cam.far = 320.0
+	cam.near = 0.05
 	add_child(cam)
 
 func _build_ground() -> void:
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(80, 2, 80)
+	box.size = Vector3(320, 2, 320)
 	shape.shape = box
 	shape.position = Vector3(0, -12, 0)
 	body.add_child(shape)
@@ -417,6 +425,14 @@ func _build_ground() -> void:
 	add_child(terrain)
 	terrain.setup(str(site().get("biome", "desert")), site_id)
 	_terrain = terrain
+
+func _build_open_world() -> void:
+	open_world = Node3D.new()
+	open_world.name = "OpenWorld"
+	open_world.set_script(OpenWorld)
+	# setup() _ready'den önce çağrılmalı: sürüler arazi örneğiyle doğar.
+	open_world.setup(env, sun, fill, _terrain)
+	add_child(open_world)
 
 func _on_ground(point: Vector3) -> Vector3:
 	if _terrain and _terrain.has_method("sample"):
