@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 env:
@@ -12,6 +13,8 @@ env:
 
 jobs:
   android-debug:
+    # Tessera VPS taslak PR'ı yerelde doğruladıysa ağır işi atla; hazır olunca çalışır.
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft || !contains(github.event.pull_request.body, '<!-- tessera:local-verified -->') }}
     name: Export debug APK
     runs-on: ubuntu-24.04
     container:
